@@ -1,0 +1,44 @@
+[init]
+	defaultBranch = main	
+[core]
+	pager = delta
+	longpaths = true
+	autocrlf = false
+[interactive]
+    diffFilter = delta --color-only
+[alias]
+	lg1 = log --all --author-date-order --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %aN%C(reset)%C(bold yellow)%d%C(reset)'
+	lg2 = log --all --author-date-order --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset) %C(dim white)- %aN%C(reset)'
+	lg = !"git lg1"
+	spp = "!git stash && git pull && git stash pop"
+	search = "!f() { git log --all -p -S\"$1\" --author \"$2\"; }; f"
+	author-files = "!f() { git log --all --author=\"$2\" --name-only --since \"$1 days\" --pretty=format: | grep -v ^$ | sort -u; }; f"
+	range-message = "!git log --pretty=\"%cs%x09%aN%x09%s\" --after=\"$1\" --until=\"$2\" #"
+	unmerged = "!f() { branch=development; case \"$1\" in \"\"|-*) ;; *) branch=\"$1\"; shift ;; esac; git branch --color=always -r --sort=-committerdate --format=\"%(HEAD) %(color:yellow)%(refname:short)%(color:reset) | %(contents:subject) | %(authorname) (%(color:green)%(committerdate:relative)%(color:reset))\" \"$@\" --no-merged \"origin/${branch}\" | grep -v archive | grep origin | grep -vE \"(origin/HEAD|origin/${branch}$)\" | column -s '|' -t | tac; }; f"
+	merged = "!f() { branch=development; case \"$1\" in \"\"|-*) ;; *) branch=\"$1\"; shift ;; esac; git branch --color=always -r --sort=-committerdate --format=\"%(HEAD) %(color:yellow)%(refname:short)%(color:reset) | %(contents:subject) | %(authorname) (%(color:green)%(committerdate:relative)%(color:reset))\" \"$@\" --merged \"origin/${branch}\" | grep origin | grep -vE \"(origin/HEAD|origin/${branch}$)\" | column -s '|' -t | tac; }; f"
+	contrib = "!f() { gitcontrib --from \"6 days\" --metric=\"lines\" @0; }; f"
+	history = "!f() { git log HEAD..$1 $2 -- ':!package-lock.json' ':!pnpm-lock.json';}; f"
+	thank = "!f() { git blame --minimal -C -C -C \"$@\"; }; f"
+	wdiff = "!f() { git diff --word-diff \"$@\"; }; f"
+	only = "!f() { base=\"main\"; case \"$1\" in -*) ;; *) if [ -n \"$1\" ]; then base=\"$1\"; shift; fi ;; esac; git log \"${base}..HEAD\" --no-merges \"$@\"; }; f"
+
+[pull]
+	rebase = true
+[column]
+	ui = auto
+[branch]
+	sort = -committerdate
+[diff]
+  algorithm = histogram
+  colorMoved = plain
+  mnemonicPrefix = true
+  renames = true
+[rebase]
+	instructionFormat = %s <%an>
+[rerere]
+	enabled=true
+[delta]
+    navigate = true  # use n and N to move between diff sections
+    dark = true      # or light = true, or omit for auto-detection
+[push]
+	autoSetupRemote = true
